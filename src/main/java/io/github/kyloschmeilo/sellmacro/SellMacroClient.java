@@ -29,6 +29,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
@@ -372,11 +373,11 @@ public final class SellMacroClient implements ClientModInitializer {
 				.then(ClientCommands.literal("add")
 						.executes(context -> addBlock(context, BlockProtection.targetedBlock()))
 						.then(ClientCommands.argument("block", BlockStateArgument.block(buildContext))
-								.executes(context -> addBlock(context, BlockStateArgument.getBlock(context, "block").getState().getBlock()))))
+								.executes(context -> addBlock(context, context.getArgument("block", BlockInput.class).getState().getBlock()))))
 				.then(ClientCommands.literal("remove")
 						.executes(context -> removeBlock(context, BlockProtection.targetedBlock()))
 						.then(ClientCommands.argument("block", BlockStateArgument.block(buildContext))
-								.executes(context -> removeBlock(context, BlockStateArgument.getBlock(context, "block").getState().getBlock()))))
+								.executes(context -> removeBlock(context, context.getArgument("block", BlockInput.class).getState().getBlock()))))
 				.then(ClientCommands.literal("clear").executes(context -> {
 					SellMacroConfig config = SellMacroConfig.get();
 					config.protectedBlocks.clear();
