@@ -29,6 +29,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.network.chat.ClickEvent;
@@ -38,6 +39,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 public final class SellMacroClient implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("sellmacro");
@@ -195,6 +197,7 @@ public final class SellMacroClient implements ClientModInitializer {
 					return start(context, List.of(held.getItem()));
 				}))
 				.then(presetCommand())
+				.then(blocksCommand(buildContext))
 				.then(ClientCommands.literal("delay")
 						.executes(context -> feedback(context, "Verzögerung zwischen zwei Klicks: " + SellMacroConfig.get().clickDelay + " Ticks"))
 						.then(ClientCommands.argument("ticks", IntegerArgumentType.integer(0, SellMacro.MAX_CLICK_DELAY))
@@ -348,6 +351,75 @@ public final class SellMacroClient implements ClientModInitializer {
 						}));
 	}
 
+	/** /sellmacro blocks: blocks that can't be broken. */
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> blocksCommand(CommandBuildContext buildContext) {
+		return ClientCommands.literal("blocks")
+				.executes(SellMacroClient::listBlocks)
+				.then(ClientCommands.literal("list").executes(SellMacroClient::listBlocks))
+				.then(ClientCommands.literal("gui").executes(context -> {
+					openLater(() -> new BlockProtectionScreen(null));
+					return 1;
+				}))
+				.then(ClientCommands.literal("enabled")
+						.executes(context -> feedback(context, "Block-Schutz: " + onOff(SellMacroConfig.get().blockProtection)))
+						.then(ClientCommands.argument("enabled", BoolArgumentType.bool())
+								.executes(context -> {
+									SellMacroConfig config = SellMacroConfig.get();
+									config.blockProtection = BoolArgumentType.getBool(context, "enabled");
+									config.save();
+									return feedback(context, "Block-Schutz: " + onOff(config.blockProtection));
+								})))
+				.then(ClientCommands.literal("add")
+						.executes(context -> addBlock(context, BlockProtection.targetedBlock()))
+						.then(ClientCommands.argument("block", BlockStateArgument.block(buildContext))
+								.executes(context -> addBlock(context, BlockStateArgument.getBlock(context, "block").getState().getBlock()))))
+				.then(ClientCommands.literal("remove")
+						.executes(context -> removeBlock(context, BlockProtection.targetedBlock()))
+						.then(ClientCommands.argument("block", BlockStateArgument.block(buildContext))
+								.executes(context -> removeBlock(context, BlockStateArgument.getBlock(context, "block").getState().getBlock()))))
+				.then(ClientCommands.literal("clear").executes(context -> {
+					SellMacroConfig config = SellMacroConfig.get();
+					config.protectedBlocks.clear();
+					config.save();
+					return feedback(context, "Alle geschützten Blöcke entfernt.");
+				}));
+	}
+
+	private static int addBlock(CommandContext<FabricClientCommandSource> context, Block block) {
+		if (block == null) {
+			return error(context, "Schau auf einen Block oder gib ihn an: /sellmacro blocks add <block>");
+		}
+
+		if (!BlockProtection.add(block)) {
+			return error(context, BlockProtection.blockId(block) + " ist schon geschützt.");
+		}
+
+		String hint = SellMacroConfig.get().blockProtection ? "" : " (Block-Schutz ist aus: /sellmacro blocks enabled true)";
+		return feedback(context, BlockProtection.blockId(block) + " kann jetzt nicht mehr abgebaut werden." + hint);
+	}
+
+	private static int removeBlock(CommandContext<FabricClientCommandSource> context, Block block) {
+		if (block == null) {
+			return error(context, "Schau auf einen Block oder gib ihn an: /sellmacro blocks remove <block>");
+		}
+
+		if (!BlockProtection.remove(block)) {
+			return error(context, BlockProtection.blockId(block) + " ist nicht geschützt.");
+		}
+
+		return feedback(context, BlockProtection.blockId(block) + " kann wieder abgebaut werden.");
+	}
+
+	private static int listBlocks(CommandContext<FabricClientCommandSource> context) {
+		SellMacroConfig config = SellMacroConfig.get();
+
+		if (config.protectedBlocks.isEmpty()) {
+			return feedback(context, "Keine geschützten Blöcke. Hinzufügen: /sellmacro blocks add [block] (ohne Block: der, auf den du schaust)");
+		}
+
+		return feedback(context, "Geschützte Blöcke (" + onOff(config.blockProtection) + "): " + String.join(", ", config.protectedBlocks));
+	}
+
 	private static int listPresets(CommandContext<FabricClientCommandSource> context) {
 		Map<String, List<String>> presets = SellMacroConfig.get().presets;
 
@@ -370,6 +442,7 @@ public final class SellMacroClient implements ClientModInitializer {
 		feedback(context, "  Auto-Fortsetzen nach Neustart/Transfer: " + onOff(config.autoResume));
 		feedback(context, "  Letztes Makro nach Inaktivität starten: " + idleText());
 		feedback(context, "  Limits: " + limitsText());
+		feedback(context, "  Block-Schutz: " + onOff(config.blockProtection) + " (" + config.protectedBlocks.size() + " Blöcke)");
 		feedback(context, "  Zuletzt: " + (config.lastItems.isEmpty() ? "-" : String.join(", ", config.lastItems)));
 		return 1;
 	}
@@ -388,6 +461,8 @@ public final class SellMacroClient implements ClientModInitializer {
 				"/sellmacro autoresume <true|false> - nach Server-Neustart/Transfer weitermachen",
 				"/sellmacro idle <minuten> - letztes Makro nach so vielen Minuten ohne Eingabe starten (0 = aus)",
 				"/sellmacro limit rounds|money <wert> - automatisch stoppen (0 = aus)",
+				"/sellmacro blocks add|remove [block] - Blöcke vor dem Abbauen schützen (ohne Block: der angeschaute)",
+				"/sellmacro blocks list|clear|gui|enabled <true|false> - geschützte Blöcke verwalten",
 				"/sellmacro earnings pattern|test - Geld-Erkennung im Chat anpassen",
 				"/sellmacro settings - alle Einstellungen",
 				"/sellmacro uuid - deine UUID anzeigen (für die Freischaltung)",

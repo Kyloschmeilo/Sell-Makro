@@ -152,12 +152,16 @@ public final class SellMacroScreen extends Screen {
 		moneyBox.setResponder(value -> config.moneyLimit = value.isBlank() ? 0 : Earnings.parseAmount(value));
 		y += ROW;
 
-		this.addRenderableWidget(Button.builder(Component.literal("Auto-Kauf (AH) ..."), button -> this.minecraft.gui.setScreen(new AuctionScreen(this)))
-				.bounds(left, y, 150, 20)
+		this.addRenderableWidget(Button.builder(Component.literal("Auto-Kauf ..."), button -> this.minecraft.gui.setScreen(new AuctionScreen(this)))
+				.bounds(left, y, 100, 20)
 				.tooltip(Tooltip.create(Component.literal("Regeln für den Auto-Kauf im Auktionshaus")))
 				.build());
+		this.addRenderableWidget(Button.builder(Component.literal("Block-Schutz ..."), button -> this.minecraft.gui.setScreen(new BlockProtectionScreen(this)))
+				.bounds(left + 105, y, 100, 20)
+				.tooltip(Tooltip.create(Component.literal("Blöcke festlegen, die du nicht abbauen kannst")))
+				.build());
 		this.addRenderableWidget(Button.builder(Component.literal("Fertig"), button -> this.onClose())
-				.bounds(left + 160, y, 150, 20)
+				.bounds(left + 210, y, 100, 20)
 				.build());
 		y += ROW + 2;
 

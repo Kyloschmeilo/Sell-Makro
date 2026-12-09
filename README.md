@@ -75,6 +75,18 @@ nur, wenn Name, Höchstpreis und Mindest-Restzeit einer Regel passen. Mehrere Re
 wenn eine passt. Aktualisiert wird mit dem Knopf unten links im Auktionshaus. Gelesen wird nur die
 erste Seite. Preise: `95000000`, `95.000.000` oder `95m`. Zeiten: `2d`, `36h`, `2d12h`, `0` = egal.
 
+## Block-Schutz
+
+Blöcke auf dieser Liste kannst du nicht abbauen, auch nicht im Kreativmodus oder mit gedrückter Maustaste.
+
+| Befehl | Beschreibung |
+| --- | --- |
+| `/sellmacro blocks add [block]` | Block schützen, ohne Angabe der Block, auf den du schaust |
+| `/sellmacro blocks remove [block]` | Block wieder freigeben |
+| `/sellmacro blocks list` / `clear` | Geschützte Blöcke anzeigen / alle entfernen |
+| `/sellmacro blocks enabled <true\|false>` | Schutz an/aus, die Liste bleibt gespeichert |
+| `/sellmacro blocks gui` | Liste in einer GUI bearbeiten (auch Knopf „Block-Schutz ...“ in der Sell-Macro-GUI) |
+
 ## Download
 
 Die fertige `sellmacro-<version>.jar` gibt es unter

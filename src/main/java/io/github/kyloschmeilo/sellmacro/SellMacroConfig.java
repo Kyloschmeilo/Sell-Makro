@@ -44,6 +44,11 @@ public final class SellMacroConfig {
 	public List<String> lastItems = new ArrayList<>();
 	public Map<String, List<String>> presets = new LinkedHashMap<>();
 
+	/** Blocks on the protected list can't be broken while this is on. */
+	public boolean blockProtection = true;
+	/** Block ids that can't be broken, e.g. "minecraft:spawner". */
+	public List<String> protectedBlocks = new ArrayList<>();
+
 	/** What the auction house auto-buy looks for. */
 	public List<AuctionRule> auctionRules = new ArrayList<>();
 	/** Test mode: only report matching offers, never buy. On until the player turns it off. */
@@ -112,6 +117,12 @@ public final class SellMacroConfig {
 		if (presets == null) {
 			presets = new LinkedHashMap<>();
 		}
+
+		if (protectedBlocks == null) {
+			protectedBlocks = new ArrayList<>();
+		}
+
+		protectedBlocks.removeIf(id -> id == null || id.isBlank());
 
 		if (auctionRules == null) {
 			auctionRules = new ArrayList<>();
