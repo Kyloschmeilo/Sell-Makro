@@ -75,6 +75,16 @@ nur, wenn Name, Höchstpreis und Mindest-Restzeit einer Regel passen. Mehrere Re
 wenn eine passt. Aktualisiert wird mit dem Knopf unten links im Auktionshaus. Gelesen wird nur die
 erste Seite. Preise: `95000000`, `95.000.000` oder `95m`. Zeiten: `2d`, `36h`, `2d12h`, `0` = egal.
 
+## Auto-Werkzeugwechsel
+
+Hat das Item in deiner Hand nur noch 50 Haltbarkeit oder weniger, wechselt die Mod automatisch zum nächsten gleichen
+Item in der Hotbar (z. B. von einer Diamant-Spitzhacke zur nächsten). Gibt es keinen Ersatz, kommt eine Warnung im Chat.
+
+| Befehl | Beschreibung |
+| --- | --- |
+| `/sellmacro toolswap <true\|false>` | An/aus (Standard **an**, auch in der GUI: „Werkzeugwechsel“) |
+| `/sellmacro toolswap durability <wert>` | Ab welcher Rest-Haltbarkeit gewechselt wird (Standard `50`) |
+
 ## Block-Schutz
 
 Blöcke auf dieser Liste kannst du nicht abbauen, auch nicht im Kreativmodus oder mit gedrückter Maustaste.

@@ -25,6 +25,8 @@ public final class SellMacroConfig {
 	public static final String DEFAULT_EARNINGS_PATTERN =
 			"(?i)(?:\\$\\s?([0-9][0-9.,]*\\s?[kmb]?)|([0-9][0-9.,]*\\s?[kmb]?)\\s?(?:\\$|€|coins?|münzen|dollar))";
 
+	public static final int MAX_TOOL_SWAP_DURABILITY = 2000;
+
 	public int clickDelay = 1;
 	/** Sell with the GUI's confirm button instead of closing and reopening the GUI. */
 	public boolean useConfirmButton = true;
@@ -43,6 +45,11 @@ public final class SellMacroConfig {
 	/** Item ids of the last started macro, used by the hotkey. */
 	public List<String> lastItems = new ArrayList<>();
 	public Map<String, List<String>> presets = new LinkedHashMap<>();
+
+	/** Switch to the next hotbar slot with the same item when the held one is almost broken. */
+	public boolean autoToolSwap = true;
+	/** Switch at or below this much remaining durability. */
+	public int toolSwapDurability = 50;
 
 	/** Blocks on the protected list can't be broken while this is on. */
 	public boolean blockProtection = true;
@@ -131,6 +138,7 @@ public final class SellMacroConfig {
 		auctionRules.removeIf(rule -> rule == null || rule.name == null || rule.name.isBlank());
 		auctionRefreshMillis = Math.clamp(auctionRefreshMillis, AuctionSniper.MIN_REFRESH_MILLIS, AuctionSniper.MAX_REFRESH_MILLIS);
 
+		toolSwapDurability = Math.clamp(toolSwapDurability, 1, MAX_TOOL_SWAP_DURABILITY);
 		clickDelay = Math.clamp(clickDelay, 0, SellMacro.MAX_CLICK_DELAY);
 	}
 }

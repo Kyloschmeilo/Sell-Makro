@@ -89,6 +89,7 @@ public final class SellMacroClient implements ClientModInitializer {
 			IdleRestarter.tick(client);
 			SellMacro.tick(client);
 			AuctionSniper.tick(client);
+			ToolSwap.tick(client);
 		});
 		ClientReceiveMessageEvents.GAME.register(SellMacro::onGameMessage);
 		AllowedPlayers.refreshIfStale();
@@ -199,6 +200,23 @@ public final class SellMacroClient implements ClientModInitializer {
 				}))
 				.then(presetCommand())
 				.then(blocksCommand(buildContext))
+				.then(ClientCommands.literal("toolswap")
+						.executes(context -> feedback(context, "Auto-Werkzeugwechsel: " + toolSwapText()))
+						.then(ClientCommands.argument("enabled", BoolArgumentType.bool())
+								.executes(context -> {
+									SellMacroConfig config = SellMacroConfig.get();
+									config.autoToolSwap = BoolArgumentType.getBool(context, "enabled");
+									config.save();
+									return feedback(context, "Auto-Werkzeugwechsel: " + toolSwapText());
+								}))
+						.then(ClientCommands.literal("durability")
+								.then(ClientCommands.argument("durability", IntegerArgumentType.integer(1, SellMacroConfig.MAX_TOOL_SWAP_DURABILITY))
+										.executes(context -> {
+											SellMacroConfig config = SellMacroConfig.get();
+											config.toolSwapDurability = IntegerArgumentType.getInteger(context, "durability");
+											config.save();
+											return feedback(context, "Auto-Werkzeugwechsel: " + toolSwapText());
+										}))))
 				.then(ClientCommands.literal("delay")
 						.executes(context -> feedback(context, "Verzögerung zwischen zwei Klicks: " + SellMacroConfig.get().clickDelay + " Ticks"))
 						.then(ClientCommands.argument("ticks", IntegerArgumentType.integer(0, SellMacro.MAX_CLICK_DELAY))
@@ -443,6 +461,7 @@ public final class SellMacroClient implements ClientModInitializer {
 		feedback(context, "  Auto-Fortsetzen nach Neustart/Transfer: " + onOff(config.autoResume));
 		feedback(context, "  Letztes Makro nach Inaktivität starten: " + idleText());
 		feedback(context, "  Limits: " + limitsText());
+		feedback(context, "  Auto-Werkzeugwechsel: " + toolSwapText());
 		feedback(context, "  Block-Schutz: " + onOff(config.blockProtection) + " (" + config.protectedBlocks.size() + " Blöcke)");
 		feedback(context, "  Zuletzt: " + (config.lastItems.isEmpty() ? "-" : String.join(", ", config.lastItems)));
 		return 1;
@@ -462,6 +481,7 @@ public final class SellMacroClient implements ClientModInitializer {
 				"/sellmacro autoresume <true|false> - nach Server-Neustart/Transfer weitermachen",
 				"/sellmacro idle <minuten> - letztes Makro nach so vielen Minuten ohne Eingabe starten (0 = aus)",
 				"/sellmacro limit rounds|money <wert> - automatisch stoppen (0 = aus)",
+				"/sellmacro toolswap <true|false> | durability <wert> - bei wenig Haltbarkeit zum gleichen Item in der Hotbar wechseln",
 				"/sellmacro blocks add|remove [block] - Blöcke vor dem Abbauen schützen (ohne Block: der angeschaute)",
 				"/sellmacro blocks list|clear|gui|enabled <true|false> - geschützte Blöcke verwalten",
 				"/sellmacro earnings pattern|test - Geld-Erkennung im Chat anpassen",
@@ -527,6 +547,11 @@ public final class SellMacroClient implements ClientModInitializer {
 		String rounds = config.maxRounds > 0 ? config.maxRounds + " Runden" : "keine Runden-Grenze";
 		String money = config.moneyLimit > 0 ? Earnings.format(config.moneyLimit) + " Geld" : "keine Geld-Grenze";
 		return rounds + ", " + money;
+	}
+
+	private static String toolSwapText() {
+		SellMacroConfig config = SellMacroConfig.get();
+		return config.autoToolSwap ? "an, ab " + config.toolSwapDurability + " Haltbarkeit" : "aus";
 	}
 
 	private static String idleText() {

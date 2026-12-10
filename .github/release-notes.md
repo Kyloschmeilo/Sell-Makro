@@ -5,6 +5,7 @@ Füllt die `/sell` GUI des Servers immer wieder mit Items, bis du sie selbst sch
 ### Neu in 1.3.0
 - Block-Schutz: Blöcke festlegen, die du nicht abbauen kannst, z. B. Spawner oder Truhen. `/sellmacro blocks add` schützt den Block, auf den du schaust, `/sellmacro blocks add <block>` einen beliebigen. Entfernen mit `/sellmacro blocks remove`, anzeigen mit `/sellmacro blocks list`, an/aus mit `/sellmacro blocks enabled <true|false>`.
 - Neue GUI dafür: `/sellmacro blocks gui` oder Knopf „Block-Schutz ...“ in der Sell-Macro-GUI.
+- Auto-Werkzeugwechsel: Hat das Item in der Hand nur noch 50 Haltbarkeit oder weniger, wird automatisch zum nächsten gleichen Item in der Hotbar gewechselt. Ohne Ersatz gibt es eine Warnung. An/aus mit `/sellmacro toolswap <true|false>` oder in der GUI, Grenze ändern mit `/sellmacro toolswap durability <wert>`.
 
 ### Neu in 1.2.9
 - Aktualisieren-Intervall des Auto-Kaufs jetzt in Millisekunden, ab 50 ms (= 1 Tick, schneller geht in Minecraft nicht). In der GUI 50 ms bis 60 s, per Befehl `/ahbuy refresh <50-60000>`. Nach dem Klick auf Aktualisieren wird 100 ms auf die neuen Angebote gewartet.

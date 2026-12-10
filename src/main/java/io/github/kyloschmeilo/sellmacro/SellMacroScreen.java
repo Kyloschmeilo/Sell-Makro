@@ -144,6 +144,12 @@ public final class SellMacroScreen extends Screen {
 		roundsBox.setValue(config.maxRounds > 0 ? String.valueOf(config.maxRounds) : "");
 		roundsBox.setHint(Component.literal("Runden-Limit (leer = aus)").withStyle(ChatFormatting.DARK_GRAY));
 		roundsBox.setResponder(value -> config.maxRounds = parseInt(value));
+		this.addRenderableWidget(CycleButton.onOffBuilder(config.autoToolSwap)
+				.create(left + 160, y, 150, 20, Component.literal("Werkzeugwechsel"), (button, value) -> {
+					config.autoToolSwap = value;
+					config.save();
+				})).setTooltip(Tooltip.create(Component.literal("Bei " + config.toolSwapDurability
+						+ " Haltbarkeit oder weniger zum nächsten gleichen Item in der Hotbar wechseln (/sellmacro toolswap durability <wert>)")));
 		y += ROW;
 
 		EditBox moneyBox = this.addRenderableWidget(new EditBox(this.font, left + 160, y, 150, 20, Component.literal("Geld-Limit")));
